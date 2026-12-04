@@ -42,7 +42,7 @@ gist-answers.zip
 
 ## How to cut a release
 
-The steps below use `v1.0.16` as the example. Run steps 1–2 in the plugin **source** repo and step 3 in **this** repo.
+Run steps 1–2 in the plugin **source** repo and step 3 in **this** repo.
 
 ### 1. Build the production release of the plugin
 
@@ -55,32 +55,39 @@ Build plugin from the PrtPublisherWordpressPlugin repo's Actions tab, specifying
 
 ### 2. Download the production plugin build
 
-Available in the Actions tab. Download the production version of the plugin and create two versions, named `gist-answers.zip` and `gist-answers-wp-plugin-<version>.zip`
+Available in the Actions tab. Download the production version of the plugin zip. It can have any name.
 
 ### 3. Tag and publish the GitHub Release
 
-Copy the `gist-answers-wp-plugin-<version>.zip` into the `production` directory. Add it and push to main.
-
-Tag and create the release:
+On `main`, with a clean working tree, run:
 
 ```sh
-VERSION=1.0.16
-
-git tag -a "v$VERSION" -m "Gist Answers Wordpress Plugin v$VERSION release"
-git push origin "v$VERSION"
-
-gh release create "v$VERSION" gist-answers.zip \
-  --title "Gist Answers $VERSION" \
-  --notes "<change log message entered when the plugin was built>"
+./release.sh --dry-run ~/Downloads/<build>.zip   # optional: check it first, changes nothing
+./release.sh ~/Downloads/<build>.zip
 ```
 
-The uploaded asset name must be exactly `gist-answers.zip`. Only commit the versioned zip to the repo, the generically named zip file lives in the Release.
+The script reads everything it needs from the zip:
 
-Check the result:
+- **Version:** it checks that the plugin header, `GIST_ANSWERS_VERSION` and `readme.txt` `Stable tag` match, and stops if they don't.
+- **Release notes:** it uses the `readme.txt` changelog entry for that version. Pass `--notes "..."` to use other text.
+- **Environment:** it stops unless the zip is a production build. It removes the dev files first, because the tests mention the other environments. Then it checks that:
+  - `gist-answers.php` defines `GIST_ANSWERS_BUILD_ENVIRONMENT` as `production`
+  - `includes/Plugin/GistURLs.php` holds the production URLs (`https://cms.gist.ai/...`, `https://cdn.gist.ai`)
+  - no file still contains an `AUTOFILL` placeholder or a devint or staging URL
 
-```sh
-gh release view "v$VERSION"
-```
+Then it:
+
+1. Stops if the tag or the GitHub Release already exists, or if local `main` doesn't match `origin/main`.
+2. Moves the build to `production/with-dependencies/gist-answers-wp-plugin-<version>.zip`.
+3. Zips the stripped files (dev files listed under "Leave out" above removed) as `production/gist-answers-wp-plugin-<version>.zip`.
+4. Shows a summary and asks before going on. Pass `--yes` to skip the question.
+5. Commits both versioned zips (`production/` and `production/with-dependencies/`) and pushes `main`.
+6. Creates and pushes the `v<version>` tag.
+7. Creates the GitHub Release with the stripped zip attached as `gist-answers.zip`, then shows it with `gh release view`.
+
+The production URLs are copied from `.github/scripts/prepare-ci-release.php` in the plugin source repo. If they change there, update them at the top of the production check in `release.sh`.
+
+If you answer no at the question, nothing is committed. To try again, run the script on the zip in `production/with-dependencies/`.
 
 ### 4. Email the partner
 
