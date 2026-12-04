@@ -89,16 +89,6 @@ The production URLs are copied from `.github/scripts/prepare-ci-release.php` in 
 
 If you answer no at the question, nothing is committed. To try again, run the script on the zip in `production/with-dependencies/`.
 
-### 4. Email the partner
-
-Send an email saying the release is ready, with:
-
-- the version and a link to the GitHub Release
-- the changelog entry
-- any notes on data or settings changes (there should be no one-way changes unless already agreed)
-
-They review it, add it to the platform, and choose the release date. It goes live on VIP's weekly platform release. Releases don't reach customer sites automatically, so there's no need to coordinate timing with them.
-
 ## Fixing a bad release
 
-Don't edit, move, or delete the existing tag or swap its zip. Fix the problem in the plugin source, bump to the next patch version, and run the full process again. Mention in the email which release the new one replaces and why.
+Don't edit, move, or delete the existing tag or swap its zip. Fix the problem in the plugin source, bump to the next patch version, and run the full process again.
