@@ -38,7 +38,8 @@ gist-answers.zip
 - `.github/`, `bin/`, `tests/`
 - `phpunit.xml.dist`, `playwright.config.ts`, `.phpcs.xml*`
 - `node_modules/`, `package.json`, `package-lock.json`
-- `composer.lock`, `.git*`, `.editorconfig`, and other dotfiles
+- `composer.lock`, `versions.env` (build tool versions)
+- `.git*`, `.editorconfig`, and other dotfiles
 
 ## How to cut a release
 

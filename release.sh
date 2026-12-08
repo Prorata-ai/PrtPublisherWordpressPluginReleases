@@ -138,7 +138,7 @@ BUILD="$STAGE/$PLUGIN"
   # Named in README.md under "What goes in gist-answers.zip".
   rm -rf .github bin tests node_modules \
          phpunit.xml.dist playwright.config.ts \
-         package.json package-lock.json composer.lock
+         package.json package-lock.json composer.lock versions.env
   # .phpcs.xml*, .git*, .editorconfig and every other top-level dotfile.
   find . -mindepth 1 -maxdepth 1 -name '.*' -exec rm -rf {} +
   # Stray macOS and node files anywhere in the tree.
@@ -245,7 +245,7 @@ rm -f "$PROD_ZIP"   # zip adds to an existing archive instead of replacing it
 
 # Check the result.
 LEFT="$(unzip -Z1 "$PROD_ZIP" | grep -E \
-  "^$PLUGIN/(\.[^/]*|bin|tests|node_modules)(/|$)|^$PLUGIN/(phpunit\.xml\.dist|playwright\.config\.ts|package\.json|package-lock\.json|composer\.lock)$" \
+  "^$PLUGIN/(\.[^/]*|bin|tests|node_modules)(/|$)|^$PLUGIN/(phpunit\.xml\.dist|playwright\.config\.ts|package\.json|package-lock\.json|composer\.lock|versions\.env)$" \
   || true)"
 [ -z "$LEFT" ] || { printf '%s\n' "$LEFT" >&2; die "dev files are still in the zip"; }
 PROD_ENTRIES="$(unzip -Z1 "$PROD_ZIP")"
